@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASCII to Base Converter</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: rgba(20, 30, 50, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --ink: #e7edf7;
+      --muted: #9fb3c8;
+      --accent: #3cf2d1;
+      --accent-2: #4da2ff;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, rgba(60, 242, 209, 0.15), transparent 25%),
+                  radial-gradient(circle at 80% 0%, rgba(77, 162, 255, 0.18), transparent 22%),
+                  linear-gradient(135deg, #0b1220 0%, #0b1629 40%, #0c1a33 100%);
+      color: var(--ink);
+      font-family: "Space Mono", "Fira Code", "Cascadia Code", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", monospace;
+      letter-spacing: 0.2px;
+      padding: 0 16px 32px;
+    }
+
+    .main { max-width: 1100px; margin: 0 auto; padding-top: 32px; }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(60, 242, 209, 0.1);
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 0.4px; }
+    p { margin: 0; color: var(--muted); line-height: 1.6; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px 20px 24px;
+      backdrop-filter: blur(10px);
+      margin-top: 20px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .input-row textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 14px 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(9, 14, 26, 0.8);
+      color: var(--ink);
+      font-size: 15px;
+      resize: vertical;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .input-row textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(60, 242, 209, 0.15);
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .tag strong { color: var(--accent); font-weight: 600; }
+
+    .output-block {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .output-block header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .output-value {
+      word-break: break-all;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { color: var(--muted); font-weight: 600; letter-spacing: 0.3px; }
+    td { color: var(--ink); }
+
+    .mono { font-feature-settings: "liga" off; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(60, 242, 209, 0.12);
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      border: 1px solid rgba(60, 242, 209, 0.25);
+    }
+
+    .warn {
+      margin-top: 8px;
+      color: #ffc87c;
+      font-size: 13px;
+    }
+
+    @media (max-width: 720px) {
+      .input-row { grid-template-columns: 1fr; }
+      .input-row textarea { min-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="main">
+    <div class="hero">
+      <span class="eyebrow">developer utility</span>
+      <h1>ASCII to hex, base10, and binary</h1>
+      <p>Paste text to see per-character codes and ready-to-copy lists in hexadecimal, decimal, and binary. Everything runs locally in the browser.</p>
+    </div>
+
+    <section class="card">
+      <div class="input-row">
+        <label class="stack" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px;">
+            <span>Input string</span>
+            <span id="length" class="pill">0 chars</span>
+          </div>
+          <textarea id="source" placeholder="Type ASCII text here" spellcheck="false"></textarea>
+        </label>
+        <div class="meta">
+          <div class="tag-row">
+            <span class="tag">ASCII only</span>
+            <span class="tag">Instant conversion</span>
+            <span class="tag">No network calls</span>
+          </div>
+          <p id="note">Non-ASCII code points will be marked as not supported.</p>
+          <div class="output-block">
+            <header><span class="pill">Hex</span><span style="color:var(--muted);">space separated</span></header>
+            <div id="hex" class="output-value mono"></div>
+          </div>
+          <div class="output-block">
+            <header><span class="pill">Base 10</span><span style="color:var(--muted);">space separated</span></header>
+            <div id="dec" class="output-value mono"></div>
+          </div>
+          <div class="output-block">
+            <header><span class="pill">Binary</span><span style="color:var(--muted);">space separated</span></header>
+            <div id="bin" class="output-value mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <header style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; font-size:13px;">Characters</span>
+            <span id="ascii-valid" class="pill">ASCII ready</span>
+          </header>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:20%;">Char</th>
+                <th>Dec</th>
+                <th>Hex</th>
+                <th>Binary</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div>
+          <header style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; font-size:13px;">Stats</span>
+          </header>
+          <div class="output-block" style="margin-top:8px;">
+            <header><span class="pill">Summary</span></header>
+            <div id="summary" class="output-value"></div>
+          </div>
+          <div class="output-block">
+            <header><span class="pill">Hints</span></header>
+            <div class="output-value" style="color:var(--muted); font-size:13px;">
+              <div>- Binary is padded to 8 bits.</div>
+              <div>- Hex is uppercase and zero padded.</div>
+              <div>- Only ASCII 0-255 is supported.</div>
+            </div>
+          </div>
+          <div id="warning" class="warn" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sourceEl = document.getElementById('source');
+    const hexEl = document.getElementById('hex');
+    const decEl = document.getElementById('dec');
+    const binEl = document.getElementById('bin');
+    const tableBody = document.getElementById('table-body');
+    const lengthEl = document.getElementById('length');
+    const warningEl = document.getElementById('warning');
+    const summaryEl = document.getElementById('summary');
+    const asciiBadge = document.getElementById('ascii-valid');
+
+    function charLabel(ch) {
+      if (ch === ' ') return 'space';
+      if (ch === '\n') return 'LF';
+      if (ch === '\r') return 'CR';
+      if (ch === '\t') return 'tab';
+      if (ch === '') return 'empty';
+      return ch;
+    }
+
+    function convert() {
+      const text = sourceEl.value || '';
+      const hexParts = [];
+      const decParts = [];
+      const binParts = [];
+      const rows = [];
+      let asciiOnly = true;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const code = text.charCodeAt(i);
+        const isAscii = code >= 0 && code <= 255;
+        if (!isAscii) asciiOnly = false;
+
+        const dec = isAscii ? code.toString(10) : 'n/a';
+        const hex = isAscii ? code.toString(16).padStart(2, '0').toUpperCase() : 'n/a';
+        const bin = isAscii ? code.toString(2).padStart(8, '0') : 'n/a';
+
+        if (isAscii) {
+          decParts.push(dec);
+          hexParts.push(hex);
+          binParts.push(bin);
+        } else {
+          decParts.push('x');
+          hexParts.push('x');
+          binParts.push('x');
+        }
+
+        const label = charLabel(ch);
+
+        rows.push(`<tr>` +
+          `<td class="mono">${label}</td>` +
+          `<td class="mono">${dec}</td>` +
+          `<td class="mono">${hex}</td>` +
+          `<td class="mono">${bin}</td>` +
+        `</tr>`);
+      }
+
+      tableBody.innerHTML = rows.join('');
+      hexEl.textContent = hexParts.join(' ');
+      decEl.textContent = decParts.join(' ');
+      binEl.textContent = binParts.join(' ');
+      lengthEl.textContent = `${text.length} chars`;
+      asciiBadge.textContent = asciiOnly ? 'ASCII ready' : 'Has non-ASCII';
+      asciiBadge.style.background = asciiOnly ? 'rgba(60, 242, 209, 0.12)' : 'rgba(255, 200, 124, 0.14)';
+      asciiBadge.style.color = asciiOnly ? 'var(--accent)' : '#ffc87c';
+      asciiBadge.style.borderColor = asciiOnly ? 'rgba(60, 242, 209, 0.25)' : 'rgba(255, 200, 124, 0.35)';
+
+      if (!asciiOnly) {
+        warningEl.textContent = 'Found code points outside ASCII 0-255. They are marked as x in the lists above.';
+      } else {
+        warningEl.textContent = '';
+      }
+
+      const byteCount = Math.max(text.length, 0);
+      summaryEl.textContent = `${byteCount} bytes | ${hexParts.filter(Boolean).length} hex values | binary padded to 8 bits`;
+    }
+
+    sourceEl.addEventListener('input', convert);
+    convert();
+  </script>
+</body>
+</html>
